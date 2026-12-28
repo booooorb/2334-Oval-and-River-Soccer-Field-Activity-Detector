@@ -2,13 +2,15 @@ Data source: https://www.richmond.ca/services/transportation/trafficcameras/Defa
 
 ## Scheduled camera capture
 
-The workflow in `.github/workflows/fetch-camera-image.yml` fetches the
-Oval and River westbound traffic camera image every 5 minutes from 8:00 AM
-to 10:00 PM in `America/Vancouver`, automatically adjusting for daylight saving
-time. Scheduled times are 2, 7, 12, ..., 57 minutes past each hour to avoid the
-busiest part of GitHub's scheduler. GitHub may delay or skip scheduled runs when
-its hosted runners are unavailable; manual captures can also be started from
-the workflow's **Run workflow** button.
+The Cloudflare Worker `oval-camera-scheduler` triggers the GitHub capture
+workflow every five minutes from 8:00 AM to 10:00 PM in `America/Vancouver`.
+GitHub downloads and processes each image. **Run workflow** in GitHub Actions
+also starts a capture on demand.
+
+The Worker's source and Wrangler configuration live in `cloudflare/`.
+Set `GITHUB_DISPATCH_TOKEN` as a Cloudflare Worker secret using a fine-grained
+GitHub token with Actions read and write access to this repository. Replace
+the secret before the token expires.
 
 ```text
 https://www.richmond.ca/trafficcam/vdd_oval_river_wb.jpg

@@ -1,0 +1,18 @@
+{
+  "name": "oval-camera-scheduler",
+  "main": "scheduler.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "GITHUB_REPOSITORY": "booooorb/2334-Oval-and-River-Soccer-Field-Activity-Detector"
+  },
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  },
+  "observability": {
+    "enabled": true
+  }
+}

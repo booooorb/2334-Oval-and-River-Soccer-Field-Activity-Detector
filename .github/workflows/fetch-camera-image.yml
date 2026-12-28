@@ -1,10 +1,6 @@
 name: Fetch camera image
 
 on:
-  schedule:
-    # Avoid minute 0, when GitHub's scheduler is busiest.
-    - cron: "2-57/5 8-21 * * *"
-      timezone: America/Vancouver
   workflow_dispatch:
 
 permissions:
@@ -25,7 +21,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
-      in_window: ${{ steps.window.outputs.in_window }}
       timestamp: ${{ steps.capture.outputs.timestamp }}
       captured_at_utc: ${{ steps.capture.outputs.captured_at_utc }}
       captured_at_local: ${{ steps.capture.outputs.captured_at_local }}
@@ -35,28 +30,12 @@ jobs:
       processed_path: ${{ steps.capture.outputs.processed_path }}
 
     steps:
-      - name: Check capture window
-        id: window
-        env:
-          TZ: America/Vancouver
-        run: |
-          hour="$(date +'%H')"
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            echo "in_window=true" >> "$GITHUB_OUTPUT"
-          elif [ "$hour" -ge 8 ] && [ "$hour" -lt 22 ]; then
-            echo "in_window=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "in_window=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Check out repository
-        if: steps.window.outputs.in_window == 'true'
         uses: actions/checkout@v6
         with:
           ref: ${{ env.DATA_BRANCH }}
 
       - name: Set capture timestamp
-        if: steps.window.outputs.in_window == 'true'
         id: capture
         env:
           TZ: America/Vancouver
@@ -75,7 +54,6 @@ jobs:
           echo "processed_path=data/masked/$date_path/$file_name" >> "$GITHUB_OUTPUT"
 
       - name: Download image
-        if: steps.window.outputs.in_window == 'true'
         run: |
           output="${{ steps.capture.outputs.raw_path }}"
           mkdir -p "$(dirname "$output")"
@@ -86,7 +64,6 @@ jobs:
           test -s "$output"
 
       - name: Update capture manifest
-        if: steps.window.outputs.in_window == 'true'
         run: |
           manifest="data/captures.csv"
           image_id="${{ steps.capture.outputs.date_path }}/${{ steps.capture.outputs.file_name }}"
@@ -98,7 +75,6 @@ jobs:
           fi
 
       - name: Commit captured image
-        if: steps.window.outputs.in_window == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -109,7 +85,6 @@ jobs:
 
   process:
     needs: fetch
-    if: needs.fetch.outputs.in_window == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
